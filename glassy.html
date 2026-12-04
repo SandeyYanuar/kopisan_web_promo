@@ -71,7 +71,7 @@
   /* its second screen's card row runs down to the marquee at the screen's foot */
   @media (min-width: 640px) { #bayar .group > .grid { flex: 1 1 auto; min-height: 0; } }
   /* a phone: a split whose frame takes what is left still grows with its words */
-  @media (max-width: 1023px) { #syarat .grid.fill, #riwayat .grid.fill, #tanya .grid.fill { flex: 1 0 auto; } }
+  @media (max-width: 1023px) { #syarat .grid.fill, #riwayat .grid.fill, #pesan-sendiri .grid.fill, #tanya .grid.fill { flex: 1 0 auto; } }
   @media (max-width: 639px) { #pemilik .grid.fill { flex: 1 0 auto; } }
   /* 320px: the bar holds the name, the main action and the menu button; the mark steps out */
   @media (max-width: 359px) { .nav__logo > .mark { display: none; } }
@@ -170,6 +170,25 @@
   .ks-riw__rows li.is-head { color: var(--u-muted); font-size: 12px; padding-block: 7px; }
   .ks-st { justify-self: start; padding: 2px 8px; border-radius: 99px; background: var(--u-fill-2); font-size: 12px; }
   .ks-st--off { background: none; box-shadow: inset 0 0 0 1px var(--u-line-2); color: var(--u-muted); }
+  /* the customer's phone (pesan sendiri): the table strip, the two-up menu cards and, beside them, the order status */
+  .ks-hp { width: 600px; }
+  .ks-hp__pita { padding: 8px; text-align: center; font-weight: 500; background: var(--u-accent); color: var(--u-accent-ink); border-radius: var(--u-r) var(--u-r) 0 0; }
+  .ks-hp__isi { display: grid; grid-template-columns: minmax(0, 1fr) 208px; }
+  .ks-hp__kepala { display: flex; align-items: baseline; gap: 8px; padding: 12px 14px 8px; }
+  .ks-hp__kat { flex-wrap: nowrap; padding: 0 14px 12px; }
+  .ks-hp__menu { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 0 14px 14px; }
+  .ks-hp__menu li { display: grid; gap: 6px; padding: 10px; border-radius: 12px; background: var(--u-bg); box-shadow: inset 0 0 0 1px var(--u-line); }
+  .ks-hp__foto { display: grid; place-items: center; aspect-ratio: 4 / 3; border-radius: 8px; background: var(--u-fill-2); color: var(--u-muted); }
+  .ks-hp__menu .ks-btn { min-height: 34px; }
+  .ks-lacak { display: grid; align-content: start; gap: 6px; padding: 16px; border-left: 1px solid var(--u-line); background: var(--u-surface, var(--u-bg)); }
+  .ks-lacak__num { font: 600 40px/1.1 var(--font-text); letter-spacing: -0.01em; }
+  .ks-lacak__langkah { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 4px 0 8px; }
+  .ks-lacak__langkah i { height: 6px; border-radius: 99px; background: var(--u-fill-2); }
+  .ks-lacak__langkah i.is-on { background: var(--u-accent); }
+  /* on a phone the status sits above the menu, so neither is squeezed */
+  @media (max-width: 639px) { .ks-hp__isi { grid-template-columns: minmax(0, 1fr); } .ks-lacak { order: -1; border-left: 0; border-bottom: 1px solid var(--u-line); } }
+  /* a 320px screen: the mark alone stands for the name, so the action and the menu button fit the row */
+  @media (max-width: 359px) { .nav__actions .btn { padding-inline: 12px; font-size: 14px; } .nav__logo { font-size: 0; gap: 0; } }
   .ks-struk { width: 252px; padding: 16px; font: 400 12px/1.55 var(--font-mono); }
   .ks-struk .c { text-align: center; }
   .ks-struk .n { margin: 10px 0; padding: 8px 0; border-block: 1px dashed var(--u-line-2); text-align: center; }
@@ -585,6 +604,54 @@
     </div>
   </section>
 
+  <!-- SPLIT: the customer's own phone: the menu opened from a table's QR, and the order status it turns into -->
+  <section class="section" id="pesan-sendiri" style="--hm: 2" aria-labelledby="pesan-sendiri-h">
+    <div class="wrap">
+      <div class="grid grid--top fill">
+        <div class="span-5 stack-5">
+          <h2 id="pesan-sendiri-h">Pelanggan memesan sendiri dari QR meja</h2>
+          <p class="t-lead">Tiap meja punya QR sendiri. Pelanggan memindainya, memilih menu berfoto di HP, lalu membayar di kasir dengan menyebut kode pesanannya. Tanpa memasang aplikasi, tanpa membuat akun.</p>
+          <ul class="stack-2">
+            <li>Pesanan baru sampai ke barista setelah kasir menerima pembayarannya.</li>
+            <li>HP pelanggan menampilkan nomor pesanan dan berganti sendiri saat pesanan siap diambil.</li>
+            <li>QR tiap meja dicetak dari Pengaturan; yang bocor bisa diganti.</li>
+          </ul>
+          <p><a class="link" href="#pesanan">Lihat layar pesanan</a></p>
+        </div>
+        <div class="frame frame--fill span-6 start-7" role="img" aria-label="Halaman pesan sendiri KopiSan di HP pelanggan: pita Meja 12, kategori Kopi, kartu menu Latte, Americano, Espresso dan Cappuccino dengan harga dan tombol Tambah; di sebelahnya status pesanan K-027 sedang dibuat">
+          <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:600px;--ax:max(24px, 50% - 300px);--ay:48px;--ay-sm:20px">
+            <div class="ui ui-panel ks ks-hp" aria-hidden="true">
+              <p class="ks-hp__pita">Meja 12</p>
+              <div class="ks-hp__isi">
+                <div>
+                  <div class="ks-hp__kepala"><b>Toko Contoh</b><span class="ks-dim">Cabang Kemang</span></div>
+                  <div class="ks-chips ks-hp__kat"><i>Semua</i><i class="is-on">Kopi</i><i>Makanan</i></div>
+                  <ul class="ks-hp__menu">
+                    <li><span class="ks-hp__foto"><svg viewBox="0 0 48 48" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 18h22v10a10 10 0 0 1-10 10h-2a10 10 0 0 1-10-10z"/><path d="M32 21h3a5 5 0 0 1 0 10h-3"/><path d="M16 8c0 2 2 2 2 4s-2 2-2 4M24 8c0 2 2 2 2 4s-2 2-2 4"/></svg></span><b>Latte</b><span>Rp 28.000</span><i class="ks-btn ">Tambah · 1</i></li>
+                    <li><span class="ks-hp__foto"><svg viewBox="0 0 48 48" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 18h22v10a10 10 0 0 1-10 10h-2a10 10 0 0 1-10-10z"/><path d="M32 21h3a5 5 0 0 1 0 10h-3"/><path d="M16 8c0 2 2 2 2 4s-2 2-2 4M24 8c0 2 2 2 2 4s-2 2-2 4"/></svg></span><b>Americano</b><span>Rp 22.000</span><i class="ks-btn ks-btn--line">Tambah</i></li>
+                    <li><span class="ks-hp__foto"><svg viewBox="0 0 48 48" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 18h22v10a10 10 0 0 1-10 10h-2a10 10 0 0 1-10-10z"/><path d="M32 21h3a5 5 0 0 1 0 10h-3"/><path d="M16 8c0 2 2 2 2 4s-2 2-2 4M24 8c0 2 2 2 2 4s-2 2-2 4"/></svg></span><b>Espresso</b><span>Rp 18.000</span><i class="ks-btn ks-btn--line">Tambah</i></li>
+                    <li><span class="ks-hp__foto"><svg viewBox="0 0 48 48" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 18h22v10a10 10 0 0 1-10 10h-2a10 10 0 0 1-10-10z"/><path d="M32 21h3a5 5 0 0 1 0 10h-3"/><path d="M16 8c0 2 2 2 2 4s-2 2-2 4M24 8c0 2 2 2 2 4s-2 2-2 4"/></svg></span><b>Affogato</b><span>Rp 34.000</span><i class="ks-btn ">Tambah · 1</i></li>
+                    <li><span class="ks-hp__foto"><svg viewBox="0 0 48 48" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 18h22v10a10 10 0 0 1-10 10h-2a10 10 0 0 1-10-10z"/><path d="M32 21h3a5 5 0 0 1 0 10h-3"/><path d="M16 8c0 2 2 2 2 4s-2 2-2 4M24 8c0 2 2 2 2 4s-2 2-2 4"/></svg></span><b>Mocha</b><span>Rp 32.000</span><i class="ks-btn ks-btn--line">Tambah</i></li>
+                    <li><span class="ks-hp__foto"><svg viewBox="0 0 48 48" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 18h22v10a10 10 0 0 1-10 10h-2a10 10 0 0 1-10-10z"/><path d="M32 21h3a5 5 0 0 1 0 10h-3"/><path d="M16 8c0 2 2 2 2 4s-2 2-2 4M24 8c0 2 2 2 2 4s-2 2-2 4"/></svg></span><b>Cappuccino</b><span>Rp 30.000</span><i class="ks-btn ks-btn--line">Tambah</i></li>
+                  </ul>
+                </div>
+                <div class="ks-lacak">
+                  <p class="ks-dim">Nomor pesanan</p>
+                  <b class="ks-lacak__num">K-027</b>
+                  <p class="ks-big">Sedang dibuat</p>
+                  <div class="ks-lacak__langkah"><i class="is-on"></i><i></i><i></i></div>
+                  <p class="ks-dim">1x Latte</p>
+                  <p class="ks-dim">1x Affogato</p>
+                  <p><b>Rp 62.000</b></p>
+                </div>
+              </div>
+            </div>
+          </div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- THREE CARDS: what the owner does from a phone; one loop (the switches), the diagram held -->
   <section class="section" id="pemilik" style="--hm: 2" aria-labelledby="pemilik-h">
     <div class="wrap">
@@ -620,7 +687,7 @@
         </article>
         <article class="card card--row card--open span-4 m-nolift" id="menu">
           <h3>Mengatur menu dan tanda habis</h3>
-          <p>Kategori, harga, pilihan, dan ketersediaan per cabang. Kasir juga bisa menandai menu habis.</p>
+          <p>Kategori, harga, foto, pilihan, dan ketersediaan per cabang. Kasir ikut mengelola menu; tiap perubahan tercatat di log atas namanya.</p>
           <div class="panel" role="img" aria-label="Ketersediaan menu di Cabang Kemang: Latte, Kopi Susu Gula Aren, Matcha Latte dan Cheesecake tersedia, Croissant ditandai habis">
             <div class="stage stage--fade-b"><div class="at-right to-edge" style="--ax:24px;--ay:40px" data-ui-loop>
               <div class="ui ui-panel ui-toggles" data-ui="toggles" aria-hidden="true">
@@ -678,7 +745,7 @@
           <details open><summary>Apakah pesanan GoFood masuk otomatis?</summary><p>Belum. Kasir menyalin pesanan GoFood, GrabFood, atau ShopeeFood ke KopiSan dengan harga layanan itu.</p></details>
           <details open><summary>Bagaimana kalau kedai buka lewat tengah malam?</summary><p>Hari usaha berganti pada jam yang diatur toko, bawaannya 04.00. Nomor tidak kembali ke 001 di tengah giliran kerja.</p></details>
           <details open><summary>Apakah KopiSan mencatat stok bahan?</summary><p>Belum. Stok, laporan laba rugi, member, voucher, dan diskon belum ada. Menu bisa ditandai habis per cabang.</p></details>
-          <details open><summary>Apakah pelanggan bisa membuat pesanan sendiri?</summary><p>Belum. Pemesanan lewat QR, nomor meja, dan layar antrean pelanggan belum ada; semua pesanan dicatat kasir.</p></details>
+          <details open><summary>Apakah pembayaran QRIS dari HP pelanggan otomatis?</summary><p>Belum. Pelanggan memesan dari HP lalu membayar di kasir, dan kasir yang menegaskan pembayarannya. Sambungan ke penyedia pembayaran menyusul.</p></details>
         </div>
         <div class="frame frame--fill span-5" role="img" aria-label="Layar setelah pembayaran: Pesanan tercatat, nomor pesanan 014, kembalian Rp 44.000, dan tombol Pesanan berikutnya">
           <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:380px;--ax:max(24px, 50% - 190px);--ay:40px;--ay-sm:20px">
@@ -711,7 +778,7 @@
           <a class="nav__logo" href="#top"><span class="mark" data-mark="ring" aria-hidden="true"></span>KopiSan</a>
           <p class="footer__lede">Kasir untuk kedai kopi, dari satu kedai sampai beberapa cabang.</p>
         </div>
-        <div class="span-2 footer__col"><h3>Kasir</h3><ul><li><a href="#pesanan">Pesanan</a></li><li><a href="#bayar">Pembayaran</a></li><li><a href="#riwayat">Riwayat</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Kasir</h3><ul><li><a href="#pesanan">Pesanan</a></li><li><a href="#bayar">Pembayaran</a></li><li><a href="#riwayat">Riwayat</a></li><li><a href="#pesan-sendiri">Pesan sendiri</a></li></ul></div>
         <div class="span-2 footer__col"><h3>Pemilik</h3><ul><li><a href="#ringkasan">Ringkasan</a></li><li><a href="#menu">Menu</a></li><li><a href="#cabang">Cabang</a></li></ul></div>
         <div class="span-2 footer__col"><h3>Persiapan</h3><ul><li><a href="#syarat">Perangkat</a></li><li><a href="#tanya">Pertanyaan</a></li></ul></div>
         <div class="span-2 footer__col"><h3>Kontak</h3><ul><li><a href="mailto:halo@kopisan.example">Kirim email</a></li></ul></div>
