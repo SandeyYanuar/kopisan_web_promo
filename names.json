@@ -1,0 +1,26 @@
+{
+  "name": "KopiSan",
+  "coined": false,
+  "note": "The name was given by the owner in the brief; it was not coined for this page. The search was run anyway, as the skill asks.",
+  "searched": true,
+  "date": "2026-11-23",
+  "queries": [
+    {
+      "query": "KopiSan aplikasi kasir",
+      "result": "No product or business named KopiSan in the results. Results were academic papers on cashier apps for other coffee shops and store listings for other cashier apps (Kasir Pintar POS, Kucing Kasir)."
+    },
+    {
+      "query": "\"KopiSan\" POS coffee shop",
+      "result": "No POS product named KopiSan. Results were general coffee-shop POS vendors (Square, Poster, Loyverse, Dripos and others)."
+    },
+    {
+      "query": "\"KopiSan\"",
+      "result": "Closest exact match: Kopisan New Village, a village in Malaysia (a 2016 newspaper article about a coffee-planting plan). Similar but different names: Kopikan (a coffee shop in Makassar), Koppan (a beach cafe in Sanur). No software product."
+    },
+    {
+      "query": "kopisan.com OR kopisan.id OR kopisan.app",
+      "result": "Nothing found for these domains through search. The search tool does not resolve domains, so whether each domain is registered was not checked."
+    }
+  ],
+  "conclusion": "No existing point-of-sale or cashier product named KopiSan was found in the first results. Domain availability and trademark registers (PDKI) were not checked."
+}

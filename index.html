@@ -1,0 +1,680 @@
+<!doctype html>
+<html lang="id" data-type="software" data-radius="soft" data-ground="sand" data-buttons="pill" data-motion>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>KopiSan: aplikasi kasir untuk kedai kopi</title>
+<meta name="description" content="KopiSan mencatat pesanan dan pembayaran kedai kopi di tablet Android lewat Chrome, dengan nomor pesanan harian per cabang dan ringkasan penjualan untuk pemilik.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="KopiSan: aplikasi kasir untuk kedai kopi">
+<meta property="og:description" content="Kasir di tablet Android lewat Chrome: pesanan, pembayaran, nomor pesanan harian per cabang, dan ringkasan penjualan untuk pemilik.">
+<meta property="og:image" content="share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#efe2cf">
+<!-- canonical: add link rel=canonical here once KopiSan has its own domain -->
+<meta name="site-kind" content="software">
+<meta name="page-type" content="software">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..700&family=JetBrains+Mono:wght@400..500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/system.css">
+<link rel="stylesheet" href="assets/ui/cards.css">
+<link rel="stylesheet" href="assets/motion/motion.css">
+<link rel="stylesheet" href="assets/backgrounds/backgrounds.css">
+<link rel="stylesheet" href="assets/layout/layout.css">
+<link rel="stylesheet" href="assets/icons/icon.css">
+<!-- <html lang="id" data-radius="soft">; keep this <style> after the links: layout.css resets --ly-scale -->
+<style>
+:root {
+  --p-bg: #efe2cf; --p-surface: #e6d8c5; --p-ink: #4a2c1d; --p-muted: #5a3a29;
+  --p-accent: #e0a526; --p-accent-ink: #111111; --p-action: #4a2c1d; --p-action-ink: #efe2cf;
+  --p-inv-bg: #4a2c1d; --p-inv-surface: #553728; --p-inv-ink: #efe2cf; --p-inv-muted: #bba896;
+  --p-inv-accent: #e0a526; --p-inv-accent-ink: #111111; --p-inv-action: #e0a526; --p-inv-action-ink: #111111;
+  --font-display: "Manrope", system-ui, sans-serif;
+  --font-text: "Manrope", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --display-weight: 500;
+  --display-tracking: -0.035em;
+  --display-tracking-xl: -0.045em;
+  --ly-scale: 0.97;
+}
+</style>
+<link rel="stylesheet" href="assets/ui/base.css">
+<link rel="stylesheet" href="assets/ui/toggles/fragment.css">
+<link rel="stylesheet" href="assets/diagrams/diagram.css">
+<script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
+<script src="assets/backgrounds/backgrounds.js"></script>
+<script>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
+<link rel="modulepreload" href="assets/moments/moments.js">
+<link rel="modulepreload" href="assets/moments/lib.js">
+<link rel="modulepreload" href="assets/moments/marquee-row/moment.js">
+<!-- page CSS: one --p-h per card group, and what sits inside the product visuals (KopiSan's own screens as live HTML) -->
+<style>
+  #bayar .panel, #pemilik .panel { --p-h: 336px; }
+  /* the client's brown ink at 84% falls under 7:1 on its cream ground: card text takes the full ink */
+  .card { --c-text: var(--ink); }
+  /* the name across the close: its glyphs stand above the tight line box, so nothing clips them */
+  .close__word { overflow: visible; }
+  @media (max-width: 639px) { .close__word { font-size: 56px; line-height: 1.4; } }
+  /* below 1280 this section's three cards no longer share a row: two screens there; the 2x2's panels step down */
+  @media (min-width: 640px) and (max-width: 1279px) { #bayar .panel { --p-h: 280px; } #pemilik .grid { grid-auto-rows: 1fr; } }
+  @media (min-width: 1024px) and (max-width: 1279px) { #pemilik { --h: 2; } }
+  /* the tablet: two cards up and the third across, in one screen */
+  @media (min-width: 640px) and (max-width: 1023px) { #pemilik .panel { --p-h: 150px; } #pemilik .grid > .card.span-4 { grid-column: auto / span 6; } #pemilik .grid > .card.span-4:last-child { grid-column: 1 / -1; } #tanya .frame--fill { order: 1; } #tanya .faq { order: 2; } }
+  /* the tablet sets the four answers two-up, so the section stays one screen */
+  @media (min-width: 640px) and (max-width: 1023px) { #tanya .faq { display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--s-6); } #tanya .faq > details:nth-child(2) { padding-top: 0; } }
+  #bayar [data-moment] { margin-top: var(--s-7); }
+  /* the marquee's one-line track must not widen the section's grid column */
+  #bayar .group { min-width: 0; }
+  #bayar .mo-mq__track { line-height: 1.5; }
+  /* its second screen's card row runs down to the marquee at the screen's foot */
+  @media (min-width: 640px) { #bayar .group > .grid { flex: 1 1 auto; min-height: 0; } }
+  /* a phone: a split whose frame takes what is left still grows with its words */
+  @media (max-width: 1023px) { #syarat .grid.fill, #riwayat .grid.fill, #tanya .grid.fill { flex: 1 0 auto; } }
+  @media (max-width: 639px) { #pemilik .grid.fill { flex: 1 0 auto; } }
+  /* 320px: the bar holds the name, the main action and the menu button; the mark steps out */
+  @media (max-width: 359px) { .nav__logo > .mark { display: none; } }
+  @media (max-width: 639px) { #bayar .panel { --p-h: 160px; } #bayar .group:last-child .panel { --p-h: 132px; } #pemilik .panel { --p-h: 288px; } #tanya .frame--fill { order: 1; } #tanya .faq { order: 2; } #bayar [data-moment] { margin-top: var(--s-6); } }
+
+  /* the app's own palette inside every drawn screen: white cards on the cream ground, brown ink, the yellow button */
+  .ui.ks { --fx-bg: #ffffff; --fx-surface: var(--p-bg); --fx-ink: var(--p-ink); --fx-muted: var(--p-muted); --fx-accent: var(--p-accent); --fx-accent-ink: var(--p-ink);
+    font: 400 13px/1.4 var(--font-text); color: var(--u-ink); text-align: left; font-variant-numeric: tabular-nums; }
+  .ks b { font-weight: 500; }
+  .ks i { font-style: normal; }
+  .ks ul { list-style: none; margin: 0; padding: 0; }
+  .ks p { margin: 0; }
+  .ks-dim { color: var(--u-muted); }
+  .ks-sp { flex: 1; }
+  .ks-top { display: flex; align-items: center; gap: 12px; height: 40px; padding: 0 14px; border-bottom: 1px solid var(--u-line); white-space: nowrap; background: var(--u-bg); }
+  .ks-nav { display: flex; gap: 4px; margin-left: 8px; }
+  .ks-nav i { padding: 4px 10px; border-radius: 8px; color: var(--u-muted); }
+  .ks-nav i.is-on { background: var(--u-fill-2); color: var(--u-ink); font-weight: 500; }
+  .ks-chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .ks-chips i { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 12px; border-radius: 8px; background: var(--u-bg); box-shadow: inset 0 0 0 1px var(--u-line-2); font-weight: 500; white-space: nowrap; }
+  .ks-chips i.is-on { background: var(--u-ink); color: var(--u-bg); box-shadow: none; }
+  .ks-chips i span { font-weight: 400; opacity: .8; }
+  .ks-btn { display: flex; align-items: center; justify-content: center; min-height: 40px; padding: 0 16px; border-radius: 10px; background: var(--u-accent); color: var(--u-accent-ink); font-weight: 500; white-space: nowrap; }
+  .ks-btn--line { background: none; box-shadow: inset 0 0 0 1px var(--u-line-2); color: var(--u-ink); }
+  .ks-btn--ink { background: var(--u-ink); color: var(--u-bg); }
+  .ks-lab { font-weight: 500; }
+  .ks-lab span { font-weight: 400; color: var(--u-muted); }
+  .ks-field { display: flex; align-items: center; min-height: 36px; padding: 0 12px; border-radius: 8px; box-shadow: inset 0 0 0 1px var(--u-line-2); }
+  .ks-body { display: grid; gap: 12px; padding: 14px; }
+  .ks-row { display: flex; align-items: center; gap: 10px; }
+  .ks-row > .ks-btn { flex: 1; }
+  .ks-step { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 8px; background: var(--u-fill-2); font-size: 16px; font-weight: 500; }
+  .ks-big { font: 500 22px/1.2 var(--font-text); }
+
+  /* the cashier screen (hero): menu tiles left, the cart right */
+  .ks-kasir { display: grid; grid-template-columns: minmax(0, 1fr) 324px; background: var(--u-surface); border-radius: 0 0 var(--u-r) var(--u-r); }
+  .ks-kasir__menu { padding: 12px; display: grid; gap: 10px; align-content: start; }
+  .ks-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  .ks-tiles li { display: flex; flex-direction: column; justify-content: space-between; gap: 6px; min-width: 0; overflow-wrap: anywhere; min-height: 68px; padding: 10px 8px; border-radius: 10px; background: var(--u-bg); box-shadow: var(--u-shadow-sm); line-height: 1.25; }
+  .ks-tiles li.is-out { background: var(--u-fill-3); box-shadow: none; color: var(--u-muted); }
+  .ks-kasir__cart { display: grid; align-content: start; background: var(--u-bg); border-left: 1px solid var(--u-line); border-radius: 0 0 var(--u-r) 0; }
+  .ks-kasir__cart > .ks-chips { padding: 8px; border-bottom: 1px solid var(--u-line); gap: 4px; }
+  .ks-kasir__cart > .ks-chips i { height: 26px; padding: 0 8px; box-shadow: none; background: none; }
+  .ks-kasir__cart > .ks-chips i.is-on { background: var(--u-ink); }
+  .ks-lines li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 2px 12px; align-items: baseline; padding: 8px 12px; border-bottom: 1px solid var(--u-line); }
+  .ks-lines li > span { grid-column: 1; grid-row: 2; color: var(--u-muted); }
+  .ks-lines li > em { font-style: normal; color: var(--u-muted); }
+  .ks-total { display: flex; align-items: baseline; justify-content: space-between; padding: 10px 12px 8px; }
+  .ks-total b { font-size: 20px; }
+  .ks-pay { display: flex; gap: 8px; padding: 0 12px 12px; }
+  .ks-pay > .ks-btn { flex: 1; } .ks-pay > .ks-btn:last-child { flex: 2; }
+  @media (min-width: 768px) and (max-width: 1023px) { .ks-kasir { grid-template-columns: minmax(0, 1fr) 280px; } .ks-win .ks-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+  /* the orders board (app-frame): one app window across the .wrap, its two columns as panes */
+  .app.ui { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); margin-top: var(--s-7); background: var(--u-surface); border: 1px solid var(--u-border); border-radius: var(--u-r); box-shadow: var(--u-shadow); }
+  .app > .ks-top { grid-column: 1 / -1; border-radius: var(--u-r) var(--u-r) 0 0; }
+  .app > .app__pane > .ui-panel { width: 100%; border: 0; border-radius: 0; box-shadow: none; background: none; }
+  .app > .app__pane:last-of-type { border-radius: 0 0 var(--u-r) 0; } .app > .app__pane--list { border-radius: 0 0 0 var(--u-r); }
+  .app > .app__pane { position: relative; min-width: 0; min-height: 0; overflow: hidden; }
+  .app > .app__pane + .app__pane { border-left: 1px solid var(--u-line-2); }
+  .app > .app__pane::after { content: ""; position: absolute; inset: auto 0 0 0; height: 64px; background: linear-gradient(transparent, var(--u-surface)); pointer-events: none; }
+  .ks-head { padding: 14px 16px 10px; font-size: 15px; font-weight: 500; }
+  .ks-head span { font-weight: 400; color: var(--u-muted); }
+  .ks-orders { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 0 16px 16px; align-items: start; }
+  .ks-order { display: grid; gap: 8px; padding: 12px; border-radius: 12px; background: var(--u-bg); box-shadow: var(--u-shadow-sm); }
+  .ks-order__top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+  .ks-num { font: 500 34px/1 var(--font-display); letter-spacing: -0.02em; }
+  .ks-badge { display: inline-block; margin-top: 6px; padding: 2px 8px; border-radius: 6px; background: var(--u-ink); color: var(--u-bg); font-size: 12px; font-weight: 500; }
+  .ks-order li span { color: var(--u-muted); }
+  .ks-order li em { display: block; font-style: normal; font-weight: 500; }
+  .ks-toast { position: absolute; left: 50%; bottom: 16px; z-index: 2; transform: translateX(-50%); display: flex; align-items: center; gap: 12px; padding: 8px 8px 8px 14px; border-radius: 12px; background: var(--u-ink); color: var(--u-bg); white-space: nowrap; box-shadow: var(--u-shadow-sm); }
+  .ks-toast i { padding: 4px 12px; border-radius: 8px; background: var(--u-bg); color: var(--u-ink); font-weight: 500; }
+  @media (max-width: 1279px) { .ks-orders { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 639px) {
+    .app.ui { grid-template-columns: minmax(0, 1fr); }
+    .app > .app__pane + .app__pane { display: none; }
+    .app > .ks-top .ks-nav, .ks-toast { display: none; }
+  }
+
+  /* payment fragments */
+  .ks-two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 12px; border-radius: 10px; background: var(--u-fill); }
+  .ks-two b { display: block; font-size: 20px; line-height: 1.3; }
+  .ks-keys { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .ks-keys i { display: flex; align-items: center; justify-content: center; height: 38px; border-radius: 8px; background: var(--u-fill); font-size: 15px; font-weight: 500; }
+  .ks-quick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .ks-quick i { display: flex; align-items: center; justify-content: center; height: 28px; border-radius: 8px; box-shadow: inset 0 0 0 1px var(--u-line-2); font-weight: 500; white-space: nowrap; }
+  .ks-quick i.is-on { background: var(--u-ink); color: var(--u-bg); box-shadow: none; }
+  .ks-antar .ks-tiles { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); }
+  .ks-antar .ks-tiles li { box-shadow: inset 0 0 0 1px var(--u-line-2); min-height: 60px; }
+
+  /* history window and the receipt */
+  .ks-riw { width: 700px; }
+  .ks-riw__rows li { display: grid; grid-template-columns: 40px 48px 44px 112px minmax(0, 1fr) 64px; gap: 10px; align-items: center; padding: 9px 14px; border-bottom: 1px solid var(--u-line); white-space: nowrap; }
+  .ks-riw__rows li.is-on { background: var(--u-tint); }
+  .ks-riw__rows li > :nth-child(6) { text-align: right; }
+  .ks-riw__rows li.is-head { color: var(--u-muted); font-size: 12px; padding-block: 7px; }
+  .ks-st { justify-self: start; padding: 2px 8px; border-radius: 99px; background: var(--u-fill-2); font-size: 12px; }
+  .ks-st--off { background: none; box-shadow: inset 0 0 0 1px var(--u-line-2); color: var(--u-muted); }
+  .ks-struk { width: 252px; padding: 16px; font: 400 12px/1.55 var(--font-mono); }
+  .ks-struk .c { text-align: center; }
+  .ks-struk .n { margin: 10px 0; padding: 8px 0; border-block: 1px dashed var(--u-line-2); text-align: center; }
+  .ks-struk .n b { display: block; font: 500 36px/1.1 var(--font-mono); }
+  .ks-struk .l { display: flex; justify-content: space-between; gap: 12px; }
+  .ks-struk .s { padding-left: 14px; color: var(--u-muted); }
+  .ks-struk .t { margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--u-line-2); }
+  @media (max-width: 639px) {
+    .ks-riw { width: auto; } .ks-riw .ks-field { display: none; }
+    .ks-riw__rows li { grid-template-columns: 34px 104px minmax(0, 1fr) 60px; }
+    .ks-riw__rows li > :nth-child(2), .ks-riw__rows li > :nth-child(3) { display: none; }
+  }
+
+  /* the cashier's PIN screen */
+  .ks-pin { width: 660px; }
+  @media (min-width: 1024px) { .ks-pin__pad .ks-keys i { height: 64px; font-size: 18px; } .ks-pin__names li { padding: 20px 16px; } }
+  .ks-pin__body { display: grid; grid-template-columns: 248px minmax(0, 1fr); gap: 16px; padding: 16px; background: var(--u-surface); border-radius: 0 0 var(--u-r) var(--u-r); }
+  .ks-pin__names { display: grid; gap: 8px; align-content: start; }
+  .ks-pin__names li { padding: 14px; border-radius: 10px; background: var(--u-bg); box-shadow: var(--u-shadow-sm); font-size: 15px; font-weight: 500; }
+  .ks-pin__names li.is-on { background: var(--u-ink); color: var(--u-bg); }
+  .ks-pin__pad { display: grid; gap: 10px; padding: 14px; border-radius: 12px; background: var(--u-bg); justify-items: center; }
+  .ks-pin__pad .ks-keys { width: 100%; } .ks-pin__pad .ks-keys i { height: 46px; }
+  .ks-pin__pad { align-content: start; }
+  .ks-dots { display: flex; gap: 10px; height: 16px; align-items: center; }
+  .ks-dots i { width: 10px; height: 10px; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--u-line-2); }
+  .ks-dots i.is-on { background: var(--u-ink); box-shadow: none; }
+  @media (max-width: 639px) { .ks-pin { width: auto; } .ks-pin__body { grid-template-columns: minmax(0, 1fr); } .ks-pin__names li { padding: 20px 16px; } .ks-pin__pad .ks-keys i { height: 72px; font-size: 18px; } .ks-pin__pad { padding: 20px 14px; gap: 14px; } }
+  .rows img.ic { display: inline-block; width: 20px; height: 20px; vertical-align: -4px; margin-right: 4px; object-fit: contain; }
+
+  /* the screen after payment */
+  .ks-done { display: grid; gap: 10px; padding: 20px; text-align: center; justify-items: center; }
+  .ks-done .ks-btn { width: 100%; }
+  .ks-done__num { font: 500 96px/1 var(--font-display); letter-spacing: -0.03em; }
+
+  /* a menu row's line follows its switch: the price while it is on, the sold-out line while it is off */
+  .ui-tg:has(.ui-switch.is-on) .ks-off, .ui-tg:has(.ui-switch:not(.is-on)) .ks-on { display: none; }
+
+  /* the owner's summary */
+  .ks-sum { width: 420px; }
+  .ks-kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .ks-kpis li { padding: 10px 12px; border-radius: 10px; background: var(--u-fill); }
+  .ks-kpis b { display: block; font-size: 17px; line-height: 1.35; }
+  .ks-tab li { display: grid; grid-template-columns: minmax(0, 1fr) 40px 84px; gap: 10px; padding: 6px 0; border-top: 1px solid var(--u-line); }
+  .ks-tab li > :not(:first-child) { text-align: right; }
+  .ks-tab li.is-head { border-top: 0; color: var(--u-muted); font-size: 12px; }
+  @media (max-width: 639px) { .ks-sum { width: auto; } }
+
+  /* the hero window on a phone: the cart alone (the menu column is context) */
+  @media (max-width: 767px) {
+    .ks-kasir { grid-template-columns: minmax(0, 1fr); }
+    .ks-kasir__menu, .ks-win .ks-nav, .ks-kasir__cart > .ks-chips { display: none; }
+    .ks-kasir__cart { border-left: 0; border-radius: 0 0 var(--u-r) var(--u-r); }
+  }
+</style>
+</head>
+<body>
+<!-- type: software (site-kind software): aplikasi kasir untuk kedai kopi; aksi utama: Coba Toko Contoh
+     deal: hero centred, nav nav-centre, close close-word, footer footer-columns, rhythm surface-pairs (the band: #syarat),
+           buttons pill, mark ring, lit ground sand, radius soft
+     palette: the client's own colours through start.mjs brand (#efe2cf, #4a2c1d, #e0a526); type manrope (Manrope + JetBrains Mono)
+     effect: grain-gradient in the hero's frame; card grounds: none dealt (pick: no effects match), panels flat
+     moments: marquee-row, the last row of #bayar (the payment methods and sales channels the till records)
+     STAND-INS to replace before the page goes live: the app's address https://kopisan.vercel.app/ (every "Coba Toko Contoh")
+     and the email address halo@kopisan.example ("Kirim email"); the canonical link in <head> waits for the domain. -->
+
+<header class="nav nav--centre">
+  <div class="wrap nav__bar">
+    <a class="skip-link" href="#top">Langsung ke isi</a>
+    <a class="nav__logo" href="#top"><img src="favicon.svg" alt="" width="24" height="24">KopiSan</a>
+    <nav class="nav__links" aria-label="Utama">
+      <div class="nav__item"><a class="nav__link" href="#pesanan">Pesanan</a></div>
+      <div class="nav__item"><a class="nav__link" href="#bayar">Pembayaran</a></div>
+      <div class="nav__item"><a class="nav__link" href="#riwayat">Riwayat</a></div>
+      <div class="nav__item">
+        <a class="nav__link" href="#pemilik">Pemilik <svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <div class="nav__menu">
+          <div class="wrap grid">
+            <div class="menu-col span-3">
+              <p class="t-label">Dari ponsel pemilik</p>
+              <a href="#ringkasan">Ringkasan<span>Penjualan per cabang</span></a>
+              <a href="#menu">Menu<span>Harga, pilihan, tanda habis</span></a>
+              <a href="#cabang">Cabang<span>Tablet, kasir, dan PIN</span></a>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="nav__item"><a class="nav__link" href="#tanya">Pertanyaan</a></div>
+    </nav>
+    <div class="nav__actions">
+      <a class="btn btn--primary" href="https://kopisan.vercel.app/">Coba Toko Contoh</a>
+    </div>
+    <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Menu">
+      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="top">
+  <!-- HERO (centred): the words on the page axis, then KopiSan's cashier screen rising out of the lit frame -->
+  <section class="hero hero--centred" data-enter aria-labelledby="hero-h">
+    <div class="wrap"><div class="hero-text">
+      <div class="hero__c">
+        <h1 id="hero-h">Aplikasi kasir untuk kedai kopi</h1>
+        <p class="hero__lead">Berjalan di Chrome pada tablet Android. Setiap pesanan lunas mendapat nomor urut mulai 001 setiap hari.</p>
+        <div class="btn-row"><a class="btn btn--primary" href="https://kopisan.vercel.app/">Coba Toko Contoh</a><a class="btn btn--secondary" href="#pesanan">Lihat layar pesanan</a></div>
+      </div>
+      <div class="hero__window" data-visual data-fx="grain-gradient" data-fx-seed="7" role="img" aria-label="Layar kasir KopiSan di Toko Contoh: tombol menu kopi di kiri, keranjang berisi Latte dan Americano dengan total Rp 56.000 dan tombol Bayar di kanan">
+        <div class="ly-piece ui ui-panel ks ks-win" aria-hidden="true">
+          <div class="ks-top"><b>Toko Contoh</b><span class="ks-dim">Cabang Kemang</span><span class="ks-nav"><i class="is-on">Kasir</i><i>Pesanan</i><i>Riwayat</i></span><span class="ks-sp"></span><span class="ks-dim">Kasir: Sari</span></div>
+          <div class="ks-kasir">
+            <div class="ks-kasir__menu">
+              <div class="ks-chips"><i class="is-on">Kopi</i><i>Non-kopi</i><i>Makanan</i><span class="ks-sp"></span><i>Tandai habis</i></div>
+              <ul class="ks-tiles">
+                <li><b>Espresso</b><span>18.000</span></li>
+                <li><b>Americano</b><span>22.000</span></li>
+                <li><b>Cappuccino</b><span>28.000</span></li>
+                <li><b>Latte</b><span>28.000</span></li>
+                <li><b>Mocha</b><span>32.000</span></li>
+                <li><b>Caramel Macchiato</b><span>34.000</span></li>
+                <li><b>Kopi Susu Gula Aren</b><span>24.000</span></li>
+              </ul>
+            </div>
+            <div class="ks-kasir__cart">
+              <div class="ks-chips"><i class="is-on">Langsung</i><i>GoFood</i><i>GrabFood</i><i>ShopeeFood</i></div>
+              <ul class="ks-lines">
+                <li><b>Latte</b><em>1 ×</em><b>34.000</b><span>Large, Dingin</span></li>
+                <li><b>Americano</b><em>1 ×</em><b>22.000</b><span>Regular, Panas</span></li>
+              </ul>
+              <div class="ks-total"><span>Total</span><b>Rp 56.000</b></div>
+              <div class="ks-pay"><i class="ks-btn ks-btn--line">Kosongkan</i><i class="ks-btn">Bayar</i></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div></div>
+  </section>
+
+  <!-- APP-FRAME: the orders board, one app window across the .wrap -->
+  <section class="section" id="pesanan" aria-labelledby="pesanan-h">
+    <div class="wrap">
+      <div class="grid grid--top">
+        <h2 class="span-5" id="pesanan-h">Pesanan sedang dibuat dan siap diambil</h2>
+        <div class="span-6 start-7 stack-4">
+          <p>Pesanan yang baru dibayar muncul di tablet lain pada cabang yang sama tanpa dimuat ulang; dalam pengujian, kurang dari satu detik. Nomor dihitung per cabang, dan dua tablet tidak pernah mendapat nomor yang sama.</p>
+          <p><a class="link" href="#bayar">Lihat cara bayar</a></p>
+        </div>
+      </div>
+      <div class="ui app fill ks" role="img" aria-label="Layar Pesanan KopiSan di Cabang Kemang: lima pesanan bernomor 014 sampai 018 sedang dibuat, lima pesanan bernomor 009 sampai 013 siap diambil, dan tombol Urungkan">
+        <div class="ks-top" aria-hidden="true"><b>Toko Contoh</b><span class="ks-dim">Cabang Kemang</span><span class="ks-nav"><i>Kasir</i><i class="is-on">Pesanan</i><i>Riwayat</i></span><span class="ks-sp"></span><span class="ks-dim">Kasir: Budi</span></div>
+        <div class="app__pane app__pane--list" aria-hidden="true"><div class="ui ui-panel ks">
+          <p class="ks-head">Sedang dibuat <span>(5)</span></p>
+          <ul class="ks-orders">
+            <li class="ks-order"><div class="ks-order__top"><b class="ks-num">014</b><span class="ks-dim">4 mnt</span></div><ul><li><b>1x Latte</b> <span>(Large, Dingin)</span></li><li><b>1x Americano</b> <span>(Regular, Panas)</span></li></ul><i class="ks-btn">Jadi</i></li>
+            <li class="ks-order"><div class="ks-order__top"><div><b class="ks-num">015</b><br><span class="ks-badge">GoFood F-2291</span></div><span class="ks-dim">3 mnt</span></div><ul><li><b>2x Kopi Susu Gula Aren</b> <span>(Regular, Dingin)</span></li><li><b>1x Croissant</b></li></ul><i class="ks-btn">Jadi</i></li>
+            <li class="ks-order"><div class="ks-order__top"><b class="ks-num">016</b><span class="ks-dim">2 mnt</span></div><ul><li><b>1x Matcha Latte</b> <span>(Large, Dingin)</span><em>Catatan: kurang manis</em></li></ul><i class="ks-btn">Jadi</i></li>
+            <li class="ks-order"><div class="ks-order__top"><b class="ks-num">017</b><span class="ks-dim">1 mnt</span></div><ul><li><b>1x Mocha</b> <span>(Regular, Panas, Extra shot)</span></li><li><b>1x Cheesecake</b></li></ul><i class="ks-btn">Jadi</i></li>
+            <li class="ks-order"><div class="ks-order__top"><div><b class="ks-num">018</b><br><span class="ks-badge">GrabFood</span></div><span class="ks-dim">baru saja</span></div><ul><li><b>1x Caramel Macchiato</b> <span>(Regular, Dingin)</span></li></ul><i class="ks-btn">Jadi</i></li>
+            <li class="ks-order"><div class="ks-order__top"><b class="ks-num">019</b><span class="ks-dim">baru saja</span></div><ul><li><b>1x Cappuccino</b> <span>(Regular, Panas)</span></li></ul><i class="ks-btn">Jadi</i></li>
+          </ul>
+        </div></div>
+        <div class="app__pane app__pane--open" aria-hidden="true"><div class="ui ui-panel ks">
+          <p class="ks-head">Siap diambil <span>(5)</span></p>
+          <ul class="ks-orders">
+            <li class="ks-order"><div class="ks-order__top"><b class="ks-num">009</b><span class="ks-dim">6 mnt</span></div><ul><li><b>1x Espresso</b></li></ul><i class="ks-btn ks-btn--line">Sudah diambil</i></li>
+            <li class="ks-order"><div class="ks-order__top"><div><b class="ks-num">010</b><br><span class="ks-badge">ShopeeFood</span></div><span class="ks-dim">5 mnt</span></div><ul><li><b>2x Latte</b> <span>(Regular, Dingin)</span></li></ul><i class="ks-btn ks-btn--line">Sudah diambil</i></li>
+            <li class="ks-order"><div class="ks-order__top"><b class="ks-num">011</b><span class="ks-dim">3 mnt</span></div><ul><li><b>1x Cokelat</b> <span>(Regular, Panas)</span></li><li><b>1x Croissant</b></li></ul><i class="ks-btn ks-btn--line">Sudah diambil</i></li>
+            <li class="ks-order"><div class="ks-order__top"><b class="ks-num">012</b><span class="ks-dim">2 mnt</span></div><ul><li><b>1x Americano</b> <span>(Large, Dingin)</span></li></ul><i class="ks-btn ks-btn--line">Sudah diambil</i></li>
+            <li class="ks-order"><div class="ks-order__top"><b class="ks-num">013</b><span class="ks-dim">baru saja</span></div><ul><li><b>1x Cappuccino</b> <span>(Regular, Panas, Sirup vanila)</span></li></ul><i class="ks-btn ks-btn--line">Sudah diambil</i></li>
+            <li class="ks-order"><div class="ks-order__top"><b class="ks-num">008</b><span class="ks-dim">7 mnt</span></div><ul><li><b>1x Kopi Susu Gula Aren</b> <span>(Large, Dingin)</span></li></ul><i class="ks-btn ks-btn--line">Sudah diambil</i></li>
+          </ul>
+        </div></div>
+        <p class="ks-toast" aria-hidden="true">Pesanan 013 ditandai jadi.<i>Urungkan</i></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURES 2x2 (two screens): from the option sheet to the delivery price; the dealt moment (marquee-row) is its last row -->
+  <section class="section g2" id="bayar" aria-labelledby="bayar-h">
+    <div class="wrap">
+      <div class="group">
+        <div class="section-head">
+          <h2 id="bayar-h">Pembayaran tunai, kartu, QRIS, dan pesan-antar</h2>
+        </div>
+        <div class="grid">
+          <article class="card card--row card--open span-6 m-nolift">
+            <h3>Mencatat pilihan tiap menu</h3>
+            <p>Ukuran, suhu, tambahan seperti extra shot, catatan, dan jumlah diisi di satu lembar.</p>
+            <div class="panel" role="img" aria-label="Lembar pilihan untuk Latte: ukuran Large tambah 6.000, suhu Dingin, tambahan Extra shot dan Sirup vanila, catatan, jumlah, dan tombol Tambah Rp 34.000">
+              <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:400px;--ax:max(24px, 50% - 200px);--ay:40px;--ay-sm:20px">
+                <div class="ui ui-panel ks" aria-hidden="true">
+                  <div class="ks-top"><b>Latte</b><span class="ks-sp"></span><span class="ks-dim">28.000</span></div>
+                  <div class="ks-body">
+                    <p class="ks-lab">Ukuran <span>(wajib)</span></p>
+                    <div class="ks-chips"><i>Regular</i><i class="is-on">Large <span>+6.000</span></i></div>
+                    <p class="ks-lab">Suhu <span>(wajib)</span></p>
+                    <div class="ks-chips"><i>Panas</i><i class="is-on">Dingin</i></div>
+                    <p class="ks-lab">Tambahan <span>(boleh lebih dari satu)</span></p>
+                    <div class="ks-chips"><i>Extra shot <span>+6.000</span></i><i>Sirup vanila <span>+4.000</span></i></div>
+                    <div class="ks-row"><i class="ks-step">−</i><b>1</b><i class="ks-step">+</i><i class="ks-btn">Tambah · Rp 34.000</i></div>
+                    <p class="ks-lab">Catatan</p>
+                    <div class="ks-field ks-dim">Misalnya: kurang manis</div>
+                  </div>
+                </div>
+              </div></div>
+            </div>
+          </article>
+          <article class="card card--row card--open span-6 m-nolift">
+            <h3>Menghitung kembalian pembayaran tunai</h3>
+            <p>Uang Rp 100.000 untuk total Rp 56.000 langsung menampilkan kembalian Rp 44.000.</p>
+            <div class="panel" role="img" aria-label="Layar pembayaran tunai: total Rp 56.000, uang diterima Rp 100.000, kembalian Rp 44.000, tombol nominal cepat dan papan angka">
+              <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:400px;--ax:max(24px, 50% - 200px);--ay:40px;--ay-sm:20px">
+                <div class="ui ui-panel ks" aria-hidden="true">
+                  <div class="ks-top"><b>Pembayaran</b><span class="ks-dim">Tunai</span><span class="ks-sp"></span><b>Rp 56.000</b></div>
+                  <div class="ks-body">
+                    <div class="ks-two"><div><span class="ks-dim">Uang diterima</span><b>Rp 100.000</b></div><div><span class="ks-dim">Kembalian</span><b>Rp 44.000</b></div></div>
+                    <div class="ks-quick"><i>Uang pas</i><i>Rp 60.000</i><i class="is-on">Rp 100.000</i></div>
+                    <i class="ks-btn">Terima pembayaran</i>
+                    <div class="ks-keys"><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i><i>000</i><i>0</i><i>Hapus</i></div>
+                  </div>
+                </div>
+              </div></div>
+            </div>
+          </article>
+        </div>
+      </div>
+      <div class="group">
+        <div class="grid">
+          <article class="card card--row card--open span-6 m-nolift">
+            <h3>Menegaskan pembayaran kartu dan QRIS</h3>
+            <p>Kasir memproses jumlahnya di mesin EDC, lalu menekan Pembayaran berhasil di KopiSan.</p>
+            <div class="panel" role="img" aria-label="Layar pembayaran QRIS: pilihan cara bayar Tunai, Kartu, QRIS dan Transfer, total Rp 56.000, isian nomor referensi dan tombol Pembayaran berhasil">
+              <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:400px;--ax:max(24px, 50% - 200px);--ay:40px;--ay-sm:20px">
+                <div class="ui ui-panel ks" aria-hidden="true">
+                  <div class="ks-top"><b>Pembayaran</b><span class="ks-sp"></span><b>Rp 56.000</b></div>
+                  <div class="ks-body">
+                    <div class="ks-chips"><i>Tunai</i><i>Kartu</i><i class="is-on">QRIS</i><i>Transfer</i></div>
+                    <p>Proses pembayaran QRIS sebesar <b>Rp 56.000</b> di mesin EDC. Setelah transaksinya berhasil, tekan tombol di bawah.</p>
+                    <i class="ks-btn">Pembayaran berhasil</i>
+                    <p class="ks-lab">Nomor referensi <span>(boleh kosong)</span></p>
+                    <div class="ks-field">QR-48213</div>
+                  </div>
+                </div>
+              </div></div>
+            </div>
+          </article>
+          <article class="card card--row card--open span-6 m-nolift">
+            <h3>Memberi harga pesanan pesan-antar</h3>
+            <p>Latte Rp 28.000 menjadi Rp 33.500 untuk GoFood, tanpa pajak dan tanpa pembayaran di kasir.</p>
+            <div class="panel" role="img" aria-label="Kasir dengan saluran GoFood terpilih: Latte 33.500, Americano 26.500, Cappuccino 33.500, isian nomor pesanan GoFood dan tombol Catat pesanan">
+              <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:400px;--ax:max(24px, 50% - 200px);--ay:40px;--ay-sm:20px">
+                <div class="ui ui-panel ks ks-antar" aria-hidden="true">
+                  <div class="ks-top"><b>Saluran</b><span class="ks-sp"></span><span class="ks-dim">Kasir: Budi</span></div>
+                  <div class="ks-body">
+                    <div class="ks-chips"><i>Langsung</i><i class="is-on">GoFood</i><i>GrabFood</i><i>ShopeeFood</i></div>
+                    <ul class="ks-tiles">
+                      <li><b>Latte</b><span>33.500</span></li>
+                      <li><b>Americano</b><span>26.500</span></li>
+                      <li><b>Cappuccino</b><span>33.500</span></li>
+                    </ul>
+                    <i class="ks-btn">Catat pesanan</i>
+                    <p class="ks-lab">Nomor pesanan GoFood <span>(boleh kosong)</span></p>
+                    <div class="ks-field">F-2291</div>
+                  </div>
+                </div>
+              </div></div>
+            </div>
+          </article>
+        </div>
+        <div data-moment="marquee-row" data-moment-opts='{"speed": 36}'>
+          <ul class="mo-mq__track"><li>Tunai</li><li>Kartu</li><li>QRIS</li><li>Transfer</li><li>Langsung</li><li>GoFood</li><li>GrabFood</li><li>ShopeeFood</li></ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SPECS (on the surface band): what is needed and what is not connected yet, beside the cashier's PIN screen -->
+  <section class="section ground-surface" id="syarat" style="--hm: 2" aria-labelledby="syarat-h">
+    <div class="wrap">
+      <div class="grid grid--top fill">
+        <div class="span-5">
+          <div class="section-head"><h2 id="syarat-h">Perangkat yang perlu disiapkan</h2></div>
+          <ul class="rows rows--spec">
+            <li><span class="rows__name">Tablet kasir</span><p><img class="ic" data-icon="android" src="assets/icons/android.svg" alt="" width="20" height="20">Android dan <img class="ic" data-icon="chrome" src="assets/icons/chrome.svg" alt="" width="20" height="20">Chrome, mendatar</p></li>
+            <li><span class="rows__name">Internet</span><p>Wajib tersambung; belum ada mode luring</p></li>
+            <li><span class="rows__name">Struk</span><p>Di layar; printer di tahap berikutnya</p></li>
+            <li><span class="rows__name">Mesin EDC</span><p>Sambungan di tahap berikutnya</p></li>
+            <li><span class="rows__name">Penyiapan</span><p>Oleh penyedia; data tiap toko terpisah</p></li>
+          </ul>
+        </div>
+        <div class="frame frame--split frame--fill span-6 start-7" role="img" aria-label="Layar masuk kasir di tablet Cabang Kemang: pertanyaan Siapa yang bertugas, nama Sari dan Budi, dan papan angka untuk PIN Sari">
+          <div class="stage stage--fade-br">
+            <div class="at-corner" style="--ax:56px;--ay:56px">
+              <div class="ui ui-panel ks ks-pin" aria-hidden="true">
+                <div class="ks-top"><b>Toko Contoh</b><span class="ks-dim">Cabang Kemang</span><span class="ks-sp"></span></div>
+                <div class="ks-pin__body">
+                  <div class="ks-pin__pad"><b>Sari</b><div class="ks-dots"><i class="is-on"></i><i class="is-on"></i><i></i><i></i></div><div class="ks-keys"><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i><i></i><i>0</i><i>Hapus</i></div></div>
+                  <div><p class="ks-big" style="margin-bottom:12px">Siapa yang bertugas?</p><ul class="ks-pin__names"><li class="is-on">Sari</li><li>Budi</li></ul></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SPLIT: today's history and the receipt -->
+  <section class="section" id="riwayat" style="--hm: 2" aria-labelledby="riwayat-h">
+    <div class="wrap">
+      <div class="grid grid--top fill">
+        <div class="span-5 stack-5">
+          <h2 id="riwayat-h">Riwayat dan struk tiap pesanan</h2>
+          <p class="t-lead">Cari pesanan hari ini dari nomornya, buka struknya, atau ubah statusnya. Setiap pesanan tercatat atas nama kasir, yang masuk dengan PIN pribadi 4 sampai 6 angka.</p>
+          <ul class="stack-2">
+            <li>Lima kali salah PIN mengunci masuk selama lima menit.</li>
+            <li>Pesanan lunas hanya bisa dibatalkan pemilik, dengan alasan; datanya tetap tersimpan.</li>
+          </ul>
+          <p><a class="link" href="#pemilik">Lihat pengaturan</a></p>
+        </div>
+        <div class="frame frame--split frame--fill span-6 start-7" role="img" aria-label="Layar Riwayat KopiSan: daftar pesanan hari ini dengan nomor, jam, kasir, cara bayar, total dan status, dan struk pesanan 014 atas nama kasir Sari: total 56.000, tunai 100.000, kembalian 44.000">
+          <div class="stage stage--fade-br">
+            <div class="at-corner to-edge" style="--ax:56px;--ay:56px">
+              <div class="ui ui-panel ks ks-riw" aria-hidden="true">
+                <div class="ks-top"><b>Riwayat hari ini</b><span class="ks-dim">Cabang Kemang</span><span class="ks-sp"></span><span class="ks-field ks-dim" style="min-height:28px">Cari nomor</span></div>
+                <ul class="ks-riw__rows">
+                  <li class="is-head"><span>No.</span><span>Jam</span><span>Kasir</span><span>Status</span><span>Dibayar lewat</span><span>Total</span></li>
+                  <li><b>018</b><span>10.42</span><span>Budi</span><span class="ks-st">Sedang dibuat</span><span>GrabFood</span><span>41.000</span></li>
+                  <li><b>017</b><span>10.41</span><span>Sari</span><span class="ks-st">Sedang dibuat</span><span>Kartu</span><span>70.000</span></li>
+                  <li><b>016</b><span>10.40</span><span>Sari</span><span class="ks-st">Sedang dibuat</span><span>QRIS</span><span>36.000</span></li>
+                  <li><b>015</b><span>10.39</span><span>Budi</span><span class="ks-st">Sedang dibuat</span><span>GoFood F-2291</span><span>84.500</span></li>
+                  <li class="is-on"><b>014</b><span>10.37</span><span>Sari</span><span class="ks-st">Sedang dibuat</span><span>Tunai</span><span>56.000</span></li>
+                  <li><b>013</b><span>10.35</span><span>Budi</span><span class="ks-st">Siap diambil</span><span>QRIS</span><span>32.000</span></li>
+                  <li><b>012</b><span>10.33</span><span>Sari</span><span class="ks-st">Siap diambil</span><span>Tunai</span><span>28.000</span></li>
+                  <li><b>011</b><span>10.31</span><span>Sari</span><span class="ks-st">Siap diambil</span><span>Transfer</span><span>50.000</span></li>
+                  <li><b>010</b><span>10.28</span><span>Budi</span><span class="ks-st">Siap diambil</span><span>ShopeeFood</span><span>67.000</span></li>
+                  <li><b>009</b><span>10.26</span><span>Sari</span><span class="ks-st">Siap diambil</span><span>Tunai</span><span>18.000</span></li>
+                  <li><b>008</b><span>10.24</span><span>Budi</span><span class="ks-st">Siap diambil</span><span>QRIS</span><span>30.000</span></li>
+                  <li><b>007</b><span>10.19</span><span>Sari</span><span class="ks-st ks-st--off">Sudah diambil</span><span>Kartu</span><span>56.000</span></li>
+                  <li><b>006</b><span>10.12</span><span>Sari</span><span class="ks-st ks-st--off">Dibatalkan</span><span>Tunai</span><span>22.000</span></li>
+                  <li><b>005</b><span>10.08</span><span>Budi</span><span class="ks-st ks-st--off">Sudah diambil</span><span>QRIS</span><span>62.000</span></li>
+                  <li><b>004</b><span>10.03</span><span>Sari</span><span class="ks-st ks-st--off">Sudah diambil</span><span>GoFood</span><span>33.500</span></li>
+                  <li><b>003</b><span>09.57</span><span>Sari</span><span class="ks-st ks-st--off">Sudah diambil</span><span>Tunai</span><span>46.000</span></li>
+                  <li><b>002</b><span>09.51</span><span>Budi</span><span class="ks-st ks-st--off">Sudah diambil</span><span>Kartu</span><span>28.000</span></li>
+                  <li><b>001</b><span>09.44</span><span>Sari</span><span class="ks-st ks-st--off">Sudah diambil</span><span>Tunai</span><span>24.000</span></li>
+                </ul>
+              </div>
+            </div>
+            <div class="at-over" style="--bx:24px;--by:-40px">
+              <div class="ui ui-panel ks ks-struk" aria-hidden="true">
+                <p class="c"><b>Toko Contoh</b></p>
+                <p class="c">Cabang Kemang</p>
+                <div class="n">Nomor pesanan<b>014</b></div>
+                <p>23 Nov 2026, 10.37 WIB</p>
+                <p>Kasir: Sari</p>
+                <div class="t"><p class="l"><span>1x Latte</span><span>34.000</span></p><p class="s">Large, Dingin</p><p class="l"><span>1x Americano</span><span>22.000</span></p><p class="s">Regular, Panas</p></div>
+                <div class="t"><p class="l"><b>Total</b><b>56.000</b></p><p class="l"><span>Tunai</span><span>100.000</span></p><p class="l"><span>Kembalian</span><span>44.000</span></p></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- THREE CARDS: what the owner does from a phone; one loop (the switches), the diagram held -->
+  <section class="section" id="pemilik" style="--hm: 2" aria-labelledby="pemilik-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="pemilik-h">Pemilik mengatur toko dari ponsel. <span class="muted">Masuk dengan email dan kata sandi dari perangkat apa saja.</span></h2>
+      </div>
+      <div class="grid fill">
+        <article class="card card--row card--open span-4 m-nolift" id="ringkasan">
+          <h3>Membaca ringkasan penjualan</h3>
+          <p>Total, cara bayar, menu terlaris, dan pesanan batal per cabang dan tanggal. Bisa diunduh sebagai CSV.</p>
+          <div class="panel" role="img" aria-label="Ringkasan penjualan Toko Contoh untuk semua cabang: total Rp 3.482.000 dari 118 pesanan, Rp 2.611.500 diterima di kasir, Rp 870.500 lewat pesan-antar, rincian per cara bayar dan tombol Unduh CSV">
+            <div class="stage stage--fade-br"><div class="at-corner" style="--ax:24px;--ay:40px">
+              <div class="ui ui-panel ks ks-sum" aria-hidden="true">
+                <div class="ks-top"><b>Ringkasan</b><span class="ks-dim">Semua cabang · 23 Nov</span><span class="ks-sp"></span></div>
+                <div class="ks-body">
+                  <ul class="ks-kpis">
+                    <li><span class="ks-dim">Total penjualan</span><b>Rp 3.482.000</b></li>
+                    <li><span class="ks-dim">Jumlah pesanan</span><b>118</b></li>
+                    <li><span class="ks-dim">Diterima di kasir</span><b>Rp 2.611.500</b></li>
+                    <li><span class="ks-dim">Lewat pesan-antar</span><b>Rp 870.500</b></li>
+                  </ul>
+                  <ul class="ks-tab">
+                    <li class="is-head"><span>Per cara bayar</span><span>Pesanan</span><span>Rupiah</span></li>
+                    <li><span>QRIS</span><span>38</span><span>1.106.500</span></li>
+                    <li><span>Tunai</span><span>41</span><span>1.021.000</span></li>
+                    <li><span>Kartu</span><span>12</span><span>484.000</span></li>
+                  </ul>
+                  <i class="ks-btn ks-btn--ink">Unduh CSV</i>
+                </div>
+              </div>
+            </div></div>
+          </div>
+        </article>
+        <article class="card card--row card--open span-4 m-nolift" id="menu">
+          <h3>Mengatur menu dan tanda habis</h3>
+          <p>Kategori, harga, pilihan, dan ketersediaan per cabang. Kasir juga bisa menandai menu habis.</p>
+          <div class="panel" role="img" aria-label="Ketersediaan menu di Cabang Kemang: Latte, Kopi Susu Gula Aren, Matcha Latte dan Cheesecake tersedia, Croissant ditandai habis">
+            <div class="stage stage--fade-b"><div class="at-right to-edge" style="--ax:24px;--ay:40px" data-ui-loop>
+              <div class="ui ui-panel ui-toggles" data-ui="toggles" aria-hidden="true">
+                <div class="ui-head">
+                  <svg class="ui-icon ui-toggles__ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6.5h7.5v3.2a3.3 3.3 0 0 1-3.3 3.3H6.3A3.3 3.3 0 0 1 3 9.7z"/><path d="M10.5 7.5h1a1.5 1.5 0 0 1 0 3h-1"/><path d="M5.2 2.5v1.6M7.8 2.5v1.6"/></svg>
+                  <div class="ui-title">Cabang Kemang</div>
+                  <span class="ui-spacer"></span>
+                  <div class="ui-meta" data-tg-count>4 dari 5 tersedia</div>
+                </div>
+                <ul class="ui-toggles__list">
+                  <li class="ui-tg">
+                    <span class="ui-tg__text"><span class="ui-tg__label">Latte</span><span class="ui-tg__sub"><span class="ks-on">Rp 28.000 · GoFood Rp 33.500</span><span class="ks-off">Habis di cabang ini</span></span></span>
+                    <button class="ui-switch is-on" type="button" role="switch" aria-checked="true" aria-label="Latte tersedia" tabindex="-1"><i></i></button>
+                  </li>
+                  <li class="ui-tg">
+                    <span class="ui-tg__text"><span class="ui-tg__label">Kopi Susu Gula Aren</span><span class="ui-tg__sub"><span class="ks-on">Rp 24.000</span><span class="ks-off">Habis di cabang ini</span></span></span>
+                    <button class="ui-switch is-on" type="button" role="switch" aria-checked="true" aria-label="Kopi Susu Gula Aren tersedia" tabindex="-1"><i></i></button>
+                  </li>
+                  <li class="ui-tg">
+                    <span class="ui-tg__text"><span class="ui-tg__label">Croissant</span><span class="ui-tg__sub"><span class="ks-on">Rp 22.000</span><span class="ks-off">Habis di cabang ini</span></span></span>
+                    <button class="ui-switch" type="button" role="switch" aria-checked="false" aria-label="Croissant habis" tabindex="-1"><i></i></button>
+                  </li>
+                  <li class="ui-tg">
+                    <span class="ui-tg__text"><span class="ui-tg__label">Matcha Latte</span><span class="ui-tg__sub"><span class="ks-on">Rp 30.000</span><span class="ks-off">Habis di cabang ini</span></span></span>
+                    <button class="ui-switch is-on" type="button" role="switch" aria-checked="true" aria-label="Matcha Latte tersedia" tabindex="-1"><i></i></button>
+                  </li>
+                  <li class="ui-tg">
+                    <span class="ui-tg__text"><span class="ui-tg__label">Cheesecake</span><span class="ui-tg__sub"><span class="ks-on">Rp 32.000</span><span class="ks-off">Habis di cabang ini</span></span></span>
+                    <button class="ui-switch is-on" type="button" role="switch" aria-checked="true" aria-label="Cheesecake tersedia" tabindex="-1"><i></i></button>
+                  </li>
+                </ul>
+              </div>
+            </div></div>
+          </div>
+        </article>
+        <article class="card card--row card--open span-4 m-nolift" id="cabang">
+          <h3>Mengikat tablet ke cabang</h3>
+          <p>Kode sekali pakai berlaku 15 menit. Pemilik mengatur kasir, PIN, dan bisa mematikan tablet.</p>
+          <div class="panel"><div class="dg" data-diagram data-dg-still><script type="application/json">{"layout":"hub","alt":"Toko di tengah; Cabang Kemang dengan dua tablet, Cabang Denpasar dengan satu tablet, dan ponsel pemilik.","center":{"label":"Toko","icon":"ui:store"},"spokes":[{"label":"Kemang","icon":"ui:map-pin","children":[{"label":"Tablet 1","icon":"ui:tablet"},{"label":"Tablet 2","icon":"ui:tablet"}]},{"label":"Denpasar","icon":"ui:map-pin","children":[{"label":"Tablet 1","icon":"ui:tablet"}]},{"label":"Pemilik","icon":"ui:smartphone"}],"motion":{"cycle":3.2}}</script></div></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ: every answer open; the limits said plainly -->
+  <section class="section" id="tanya" style="--hm: 2" aria-labelledby="tanya-h">
+    <div class="wrap">
+      <div class="grid grid--top fill" style="grid-template-rows: auto minmax(0, 1fr)">
+        <div class="span-5 stack-5">
+          <h2 id="tanya-h">Pertanyaan pemilik kedai</h2>
+          <p class="t-lead">Termasuk hal yang belum dikerjakan KopiSan.</p>
+          <p><a class="link" href="mailto:halo@kopisan.example">Kirim email</a></p>
+        </div>
+        <div class="faq span-6 start-7" style="grid-row: 1 / span 2">
+          <details open><summary>Apakah pesanan GoFood masuk otomatis?</summary><p>Belum. Kasir menyalin pesanan GoFood, GrabFood, atau ShopeeFood ke KopiSan dengan harga layanan itu.</p></details>
+          <details open><summary>Bagaimana kalau kedai buka lewat tengah malam?</summary><p>Hari usaha berganti pada jam yang diatur toko, bawaannya 04.00. Nomor tidak kembali ke 001 di tengah giliran kerja.</p></details>
+          <details open><summary>Apakah KopiSan mencatat stok bahan?</summary><p>Belum. Stok, laporan laba rugi, member, voucher, dan diskon belum ada. Menu bisa ditandai habis per cabang.</p></details>
+          <details open><summary>Apakah pelanggan bisa membuat pesanan sendiri?</summary><p>Belum. Pemesanan lewat QR, nomor meja, dan layar antrean pelanggan belum ada; semua pesanan dicatat kasir.</p></details>
+        </div>
+        <div class="frame frame--fill span-5" role="img" aria-label="Layar setelah pembayaran: Pesanan tercatat, nomor pesanan 014, kembalian Rp 44.000, dan tombol Pesanan berikutnya">
+          <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:380px;--ax:max(24px, 50% - 190px);--ay:40px;--ay-sm:20px">
+            <div class="ui ui-panel ks ks-done" aria-hidden="true">
+              <p class="ks-dim">Pesanan tercatat. Nomor pesanan:</p>
+              <b class="ks-done__num">014</b>
+              <p class="ks-big">Kembalian Rp 44.000</p>
+              <i class="ks-btn">Pesanan berikutnya</i>
+              <p class="ks-dim">Printer belum tersambung. Sebutkan atau tuliskan nomor ini untuk pelanggan.</p>
+            </div>
+          </div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer closing g2m" id="contact" aria-labelledby="close-h">
+  <div class="wrap">
+    <div class="closing__cta close--word">
+      <div class="section-head--split">
+        <div><h2 id="close-h">Coba KopiSan di Toko Contoh</h2><p class="t-lead">Bisa ditambahkan ke layar utama.</p></div>
+        <a class="btn btn--primary" href="https://kopisan.vercel.app/">Coba Toko Contoh</a>
+      </div>
+      <p class="close__word" aria-hidden="true">KopiSan</p>
+    </div>
+    <div class="closing__links">
+      <div class="grid">
+        <div class="span-4 stack-4">
+          <a class="nav__logo" href="#top"><img src="favicon.svg" alt="" width="24" height="24">KopiSan</a>
+          <p class="footer__lede">Kasir untuk kedai kopi, dari satu kedai sampai beberapa cabang.</p>
+        </div>
+        <div class="span-2 footer__col"><h3>Kasir</h3><ul><li><a href="#pesanan">Pesanan</a></li><li><a href="#bayar">Pembayaran</a></li><li><a href="#riwayat">Riwayat</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Pemilik</h3><ul><li><a href="#ringkasan">Ringkasan</a></li><li><a href="#menu">Menu</a></li><li><a href="#cabang">Cabang</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Persiapan</h3><ul><li><a href="#syarat">Perangkat</a></li><li><a href="#tanya">Pertanyaan</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Kontak</h3><ul><li><a href="mailto:halo@kopisan.example">Kirim email</a></li></ul></div>
+      </div>
+      <div class="footer__legal">
+        <span>&copy; 2026 KopiSan. Nama produk dan logo lain adalah merek dagang pemiliknya masing-masing.</span>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script type="module" src="assets/system.js"></script>
+<script type="module" src="assets/motion/motion.js"></script>
+<script type="module" src="assets/layout/layout.js"></script>
+<script type="module" src="assets/diagrams/mount.js"></script>
+</body>
+</html>
