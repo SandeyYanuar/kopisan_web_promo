@@ -2,7 +2,7 @@
 
 Halaman promosi untuk [KopiSan](https://github.com/SandeyYanuar/kopisan-kasir-app), aplikasi kasir untuk kedai kopi. Halaman ini menjelaskan kepada pemilik kedai apa yang bisa dilakukan aplikasinya, lalu mengajak mereka mencobanya di Toko Contoh.
 
-**Aplikasinya: [kopisan.vercel.app](https://kopisan.vercel.app)**
+**Lihat halamannya: [kopisan-web-promo.vercel.app](https://kopisan-web-promo.vercel.app)** · Aplikasinya: [kopisan.vercel.app](https://kopisan.vercel.app)
 
 ## Isi halaman
 
