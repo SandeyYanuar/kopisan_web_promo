@@ -4,6 +4,10 @@ Halaman promosi untuk [KopiSan](https://github.com/SandeyYanuar/kopisan-kasir-ap
 
 **Lihat halamannya: [kopisan-web-promo.vercel.app](https://kopisan-web-promo.vercel.app)** · Aplikasinya: [kopisan.vercel.app](https://kopisan.vercel.app)
 
+## Tangkapan layar
+
+![Bagian atas halaman promosi KopiSan](screenshots/halaman.jpg)
+
 ## Isi halaman
 
 - Pembuka: aplikasi kasir untuk kedai kopi
